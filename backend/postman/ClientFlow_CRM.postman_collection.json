@@ -1,0 +1,206 @@
+{
+  "info": {
+    "name": "ClientFlow CRM API",
+    "description": "Postman collection for testing ClientFlow MERN CRM REST API endpoints with HttpOnly cookie authentication.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "customerId", "value": "" },
+    { "key": "leadId", "value": "" },
+    { "key": "dealId", "value": "" },
+    { "key": "taskId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register Sales User",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"New Rep\",\n  \"email\": \"rep@clientflow.local\",\n  \"phone\": \"555-0199\",\n  \"password\": \"Password123!\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@clientflow.local\",\n  \"password\": \"Admin@123456\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Get Current User",
+          "request": { "method": "GET", "url": "{{baseUrl}}/auth/me" }
+        },
+        {
+          "name": "Logout",
+          "request": { "method": "POST", "url": "{{baseUrl}}/auth/logout" }
+        }
+      ]
+    },
+    {
+      "name": "Customers",
+      "item": [
+        {
+          "name": "List Customers",
+          "request": { "method": "GET", "url": "{{baseUrl}}/customers?page=1&limit=10" }
+        },
+        {
+          "name": "Create Customer",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Acme Contact\",\n  \"email\": \"contact@acme.example\",\n  \"phone\": \"555-2222\",\n  \"company\": \"Acme Corp\",\n  \"industry\": \"SaaS\",\n  \"status\": \"active\"\n}"
+            },
+            "url": "{{baseUrl}}/customers"
+          }
+        },
+        {
+          "name": "Get Customer Profile",
+          "request": { "method": "GET", "url": "{{baseUrl}}/customers/{{customerId}}" }
+        },
+        {
+          "name": "Update Customer",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"inactive\"\n}" },
+            "url": "{{baseUrl}}/customers/{{customerId}}"
+          }
+        },
+        {
+          "name": "Delete Customer",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/customers/{{customerId}}" }
+        }
+      ]
+    },
+    {
+      "name": "Leads",
+      "item": [
+        {
+          "name": "List Leads",
+          "request": { "method": "GET", "url": "{{baseUrl}}/leads?page=1&limit=10" }
+        },
+        {
+          "name": "Create Lead",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Prospect Name\",\n  \"email\": \"prospect@example.com\",\n  \"company\": \"Prospect Co\",\n  \"source\": \"website\",\n  \"priority\": \"high\"\n}"
+            },
+            "url": "{{baseUrl}}/leads"
+          }
+        },
+        {
+          "name": "Update Lead Status",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"qualified\"\n}" },
+            "url": "{{baseUrl}}/leads/{{leadId}}/status"
+          }
+        },
+        {
+          "name": "Convert Lead to Customer",
+          "request": { "method": "POST", "url": "{{baseUrl}}/leads/{{leadId}}/convert" }
+        }
+      ]
+    },
+    {
+      "name": "Deals",
+      "item": [
+        { "name": "List Deals", "request": { "method": "GET", "url": "{{baseUrl}}/deals" } },
+        {
+          "name": "Create Deal",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Enterprise License\",\n  \"customer\": \"{{customerId}}\",\n  \"value\": 25000,\n  \"stage\": \"proposal\",\n  \"expectedCloseDate\": \"2027-02-01\"\n}"
+            },
+            "url": "{{baseUrl}}/deals"
+          }
+        },
+        {
+          "name": "Update Deal Stage",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"stage\": \"won\"\n}" },
+            "url": "{{baseUrl}}/deals/{{dealId}}/stage"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tasks",
+      "item": [
+        { "name": "List Tasks", "request": { "method": "GET", "url": "{{baseUrl}}/tasks" } },
+        {
+          "name": "Create Task",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Follow up call\",\n  \"dueDate\": \"2027-01-15\",\n  \"priority\": \"high\"\n}"
+            },
+            "url": "{{baseUrl}}/tasks"
+          }
+        },
+        {
+          "name": "Mark Task Complete",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"completed\"\n}" },
+            "url": "{{baseUrl}}/tasks/{{taskId}}/status"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard & Reports",
+      "item": [
+        { "name": "Dashboard Stats", "request": { "method": "GET", "url": "{{baseUrl}}/dashboard/stats" } },
+        { "name": "Dashboard Revenue", "request": { "method": "GET", "url": "{{baseUrl}}/dashboard/revenue" } },
+        { "name": "Dashboard Leads", "request": { "method": "GET", "url": "{{baseUrl}}/dashboard/leads" } },
+        { "name": "Dashboard Customers", "request": { "method": "GET", "url": "{{baseUrl}}/dashboard/customers" } },
+        { "name": "Sales Report", "request": { "method": "GET", "url": "{{baseUrl}}/reports/sales?preset=30d" } },
+        { "name": "Leads Report", "request": { "method": "GET", "url": "{{baseUrl}}/reports/leads?preset=30d" } },
+        { "name": "Employees Report", "request": { "method": "GET", "url": "{{baseUrl}}/reports/employees?preset=30d" } }
+      ]
+    },
+    {
+      "name": "Team & Notifications",
+      "item": [
+        { "name": "List Team Members", "request": { "method": "GET", "url": "{{baseUrl}}/users" } },
+        { "name": "List Notifications", "request": { "method": "GET", "url": "{{baseUrl}}/notifications" } },
+        { "name": "Mark All Notifications Read", "request": { "method": "PATCH", "url": "{{baseUrl}}/notifications/read-all" } }
+      ]
+    }
+  ]
+}
